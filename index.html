@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artefact Formula Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #08090D;
+    --bg-base: #0F1117;
+    --bg-surface: #171A24;
+    --bg-elevated: #1E2233;
+    --bg-hover: #252A3A;
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-medium: rgba(255,255,255,0.1);
+    --text-primary: #E8EAF0;
+    --text-secondary: #8B90A0;
+    --text-tertiary: #5A5F72;
+    --text-muted: #3D4155;
+
+    --revenue: #10B981;
+    --revenue-dim: rgba(16,185,129,0.15);
+    --revenue-glow: rgba(16,185,129,0.3);
+    --customer: #3B82F6;
+    --customer-dim: rgba(59,130,246,0.15);
+    --customer-glow: rgba(59,130,246,0.3);
+    --execution: #F59E0B;
+    --execution-dim: rgba(245,158,11,0.15);
+    --execution-glow: rgba(245,158,11,0.3);
+    --performance: #8B5CF6;
+    --performance-dim: rgba(139,92,246,0.15);
+    --performance-glow: rgba(139,92,246,0.3);
+    --all-pillars: #EC4899;
+    --all-pillars-dim: rgba(236,72,153,0.15);
+    --all-pillars-glow: rgba(236,72,153,0.3);
+
+    --tier-foundation: #2A3040;
+    --tier-intelligence: #1E2535;
+    --tier-alignment: #1A1F30;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,9,13,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--revenue), var(--customer), var(--execution), var(--performance));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* ─── PILLAR LEGEND ─── */
+  .pillar-legend {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 40px;
+    background: var(--bg-base);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .legend-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .legend-chip:hover {
+    border-color: var(--border-medium);
+    background: var(--bg-elevated);
+  }
+
+  .legend-chip.active {
+    border-color: var(--chip-color, var(--border-medium));
+    background: var(--chip-bg, var(--bg-elevated));
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .legend-chip.active .legend-label {
+    color: var(--text-primary);
+  }
+
+  .legend-count {
+    font-size: 10px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* ─── VIEW TOGGLE ─── */
+  .view-controls {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 40px;
+    background: var(--bg-base);
+  }
+
+  .view-btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .view-btn:hover {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .view-btn.active {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--border-medium);
+  }
+
+  /* ─── MATRIX VIEW ─── */
+  .matrix-container {
+    padding: 30px 40px 60px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 140px repeat(4, 1fr);
+    gap: 0;
+  }
+
+  /* Column headers */
+  .col-header {
+    padding: 20px 16px;
+    text-align: center;
+    border-bottom: 2px solid var(--border-subtle);
+    position: relative;
+  }
+
+  .col-header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 16px;
+  }
+
+  .col-header-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .col-header-desc {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    line-height: 1.4;
+  }
+
+  /* Row labels */
+  .row-label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 20px 20px 20px 0;
+    border-right: 2px solid var(--border-subtle);
+  }
+
+  .row-label-inner {
+    text-align: right;
+  }
+
+  .row-label-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .row-label-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .row-label-level {
+    display: inline-block;
+    font-size: 9px;
+    color: var(--text-tertiary);
+    background: rgba(255,255,255,0.04);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Matrix cells */
+  .matrix-cell {
+    padding: 12px;
+    min-height: 120px;
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background 0.3s ease;
+  }
+
+  .matrix-cell:hover {
+    background: rgba(255,255,255,0.015);
+  }
+
+  /* Workshop cards */
+  .workshop-card {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .workshop-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .workshop-card:hover {
+    border-color: var(--border-medium);
+    background: var(--bg-elevated);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .workshop-card.expanded {
+    border-color: var(--card-accent);
+    box-shadow: 0 0 30px var(--card-glow);
+  }
+
+  .workshop-card .card-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .workshop-card .card-title {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--text-primary);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .workshop-card .card-pillars {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .pillar-tag {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .pillar-tag.primary {
+    opacity: 1;
+  }
+
+  .pillar-tag.secondary {
+    opacity: 0.5;
+  }
+
+  .card-duration {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ─── SPAN INDICATOR ─── */
+  .span-indicator {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 8px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.05);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .program-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(236,72,153,0.3));
+    color: #C4B5FD;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 1px solid rgba(139,92,246,0.2);
+  }
+
+  .matrix-cell[data-tier="alignment"] {
+    background: rgba(139,92,246,0.03);
+    border: 1px dashed rgba(139,92,246,0.12);
+  }
+
+  .matrix-cell[data-tier="alignment"]:hover {
+    background: rgba(139,92,246,0.06);
+  }
+
+  /* ─── DETAIL PANEL ─── */
+  .detail-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .detail-overlay.visible {
+    display: flex;
+    opacity: 1;
+  }
+
+  .detail-panel {
+    width: 720px;
+    max-height: 85vh;
+    background: var(--bg-base);
+    border: 1px solid var(--border-medium);
+    border-radius: 16px;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.5);
+  }
+
+  .detail-overlay.visible .detail-panel {
+    transform: translateY(0);
+  }
+
+  .detail-panel::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .detail-panel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .detail-panel::-webkit-scrollbar-thumb {
+    background: var(--border-medium);
+    border-radius: 3px;
+  }
+
+  .detail-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+  }
+
+  .detail-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s ease;
+  }
+
+  .detail-close:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .detail-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .detail-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .detail-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .detail-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .detail-meta-icon {
+    font-size: 14px;
+  }
+
+  .detail-pillars {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .detail-pillar-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .detail-pillar-badge .badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .detail-pillar-badge .badge-role {
+    font-size: 9px;
+    font-weight: 500;
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+  }
+
+  .detail-body {
+    padding: 24px 32px 32px;
+  }
+
+  .detail-section {
+    margin-bottom: 24px;
+  }
+
+  .detail-section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .detail-purpose {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .detail-activities {
+    list-style: none;
+  }
+
+  .detail-activities li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .detail-activities li:last-child {
+    border-bottom: none;
+  }
+
+  .activity-bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  .detail-outputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .output-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .output-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .detail-frameworks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .framework-tag {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: default;
+  }
+
+  .detail-gate {
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px dashed var(--execution);
+    background: var(--execution-dim);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .gate-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .gate-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .gate-text strong {
+    color: var(--execution);
+  }
+
+  /* ─── ENGAGEMENT FLOW (JOURNEY VIEW) ─── */
+  .sequence-container {
+    padding: 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .sequence-container.active {
+    display: block;
+  }
+
+  .journey-phase {
+    margin-bottom: 16px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 0;
+  }
+
+  .phase-header.foundation { background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(16,185,129,0.02)); border: 1px solid rgba(16,185,129,0.15); }
+  .phase-header.intelligence { background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(59,130,246,0.02)); border: 1px solid rgba(59,130,246,0.15); }
+  .phase-header.alignment { background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(139,92,246,0.02)); border: 1px solid rgba(139,92,246,0.15); }
+
+  .phase-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    flex-shrink: 0;
+  }
+
+  .phase-badge.foundation { background: rgba(16,185,129,0.2); color: var(--revenue); }
+  .phase-badge.intelligence { background: rgba(59,130,246,0.2); color: var(--customer); }
+  .phase-badge.alignment { background: rgba(139,92,246,0.2); color: var(--performance); }
+
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  .phase-subtitle {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-left: auto;
+  }
+
+  .journey-track {
+    position: relative;
+    padding-left: 48px;
+    margin-left: 24px;
+  }
+
+  .journey-track::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-subtle);
+  }
+
+  .journey-track.foundation::before { background: linear-gradient(to bottom, rgba(16,185,129,0.3), rgba(16,185,129,0.08)); }
+  .journey-track.intelligence::before { background: linear-gradient(to bottom, rgba(59,130,246,0.3), rgba(59,130,246,0.08)); }
+  .journey-track.alignment::before { background: linear-gradient(to bottom, rgba(139,92,246,0.3), rgba(139,92,246,0.08)); }
+
+  .journey-step {
+    position: relative;
+    padding: 20px 0;
+  }
+
+  .journey-step:last-child {
+    padding-bottom: 8px;
+  }
+
+  .step-dot {
+    position: absolute;
+    left: -40px;
+    top: 24px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+    background: var(--bg-deep);
+    z-index: 1;
+  }
+
+  .step-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .step-card {
+    padding: 16px 20px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .step-card:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-medium);
+  }
+
+  .step-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .step-card-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .step-card-duration {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  .step-value {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .step-outputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .output-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-tertiary);
+  }
+
+  .step-gate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--execution-dim);
+    border: 1px solid rgba(245,158,11,0.3);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--execution);
+  }
+
+  .step-parallel {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .step-parallel .step-card {
+    flex: 1;
+  }
+
+  .parallel-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .value-moment {
+    position: relative;
+    margin: -4px 0;
+    padding: 10px 16px 10px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .value-moment-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .value-moment-text {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .value-moment-text strong {
+    color: var(--text-secondary);
+    font-style: normal;
+  }
+
+  .journey-branch-group {
+    margin-top: 8px;
+  }
+
+  .branch-group-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .branch-group-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .branch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .branch-item:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-medium);
+  }
+
+  .branch-item-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .branch-item-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .branch-item-value {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ─── FRAMEWORKS VIEW ─── */
+  .frameworks-container {
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .frameworks-container.active {
+    display: block;
+  }
+
+  .frameworks-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .framework-category-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+  }
+
+  .framework-category-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .framework-category-desc {
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .framework-category-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .framework-category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 16px;
+  }
+
+  .framework-card {
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .framework-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--fw-accent, var(--border-medium));
+    border-radius: 3px 0 0 3px;
+  }
+
+  .framework-card:hover {
+    border-color: var(--border-medium);
+    background: var(--bg-elevated);
+  }
+
+  .framework-card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .framework-card-desc {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .framework-used-by {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .used-by-tag {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .used-by-tag:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--border-medium);
+  }
+
+
+  /* ─── EMPTY CELL INDICATOR ─── */
+  .empty-cell-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 8px;
+    text-align: center;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 6px;
+    opacity: 0.5;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1200px) {
+    .matrix-grid {
+      grid-template-columns: 100px repeat(4, 1fr);
+    }
+    .matrix-container { padding: 20px; }
+    .header { padding: 16px 20px; }
+    .workshop-card .card-title { font-size: 11px; }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .workshop-card {
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  .matrix-cell:nth-child(n) .workshop-card:nth-child(1) { animation-delay: 0.05s; }
+  .matrix-cell:nth-child(n) .workshop-card:nth-child(2) { animation-delay: 0.1s; }
+  .matrix-cell:nth-child(n) .workshop-card:nth-child(3) { animation-delay: 0.15s; }
+
+  /* Dimming when filtering — !important needed to override fadeIn animation forwards fill */
+  .workshop-card.dimmed {
+    opacity: 0.15 !important;
+    transform: scale(0.97) !important;
+    animation: none !important;
+  }
+
+  .workshop-card.highlighted {
+    border-color: var(--card-accent) !important;
+    box-shadow: 0 0 20px var(--card-glow) !important;
+  }
+
+  /* Corner label for top-left cell */
+  .corner-cell {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+  }
+
+  .corner-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: right;
+  }
+
+  .corner-arrow-h {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* ─── IFRAME / EMBED RESPONSIVE TWEAKS ─── */
+  @media (max-height: 900px) {
+    .header { padding: 12px 24px; }
+    .header-title { font-size: 18px; }
+    .header-subtitle { display: none; }
+    .stat-value { font-size: 16px; }
+    .pillar-legend { padding: 10px 24px; gap: 6px; }
+    .view-controls { padding: 8px 24px; }
+    .matrix-container { padding: 16px 24px 40px; }
+    .sequence-container { padding: 24px; }
+  }
+
+  @media (max-width: 800px) {
+    .header { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+    .header-stats { gap: 12px; }
+    .matrix-grid { grid-template-columns: 100px repeat(4, 1fr); }
+    .matrix-container { padding: 12px 12px 30px; }
+    .detail-panel { width: 95vw; max-height: 90vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-mark">A</div>
+    <div>
+      <div class="header-title">Artefact Formula Navigator</div>
+      <div class="header-subtitle">Revenue Intelligence Architecture</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-item">
+      <div class="stat-value">22+3</div>
+      <div class="stat-label">Workshops + Programs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">4</div>
+      <div class="stat-label">Pillars</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">3</div>
+      <div class="stat-label">Tiers</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">12</div>
+      <div class="stat-label">Frameworks</div>
+    </div>
+  </div>
+</div>
+
+<!-- PILLAR FILTER LEGEND -->
+<div class="pillar-legend">
+  <div class="legend-chip active" data-filter="all" style="--chip-color: var(--border-medium); --chip-bg: var(--bg-elevated);">
+    <div class="legend-dot" style="background: linear-gradient(135deg, var(--revenue), var(--customer), var(--execution), var(--performance));"></div>
+    <span class="legend-label">All Pillars</span>
+    <span class="legend-count">23</span>
+  </div>
+  <div class="legend-chip" data-filter="revenue" style="--chip-color: var(--revenue); --chip-bg: var(--revenue-dim);">
+    <div class="legend-dot" style="background: var(--revenue);"></div>
+    <span class="legend-label">Revenue Intelligence</span>
+    <span class="legend-count">13</span>
+  </div>
+  <div class="legend-chip" data-filter="customer" style="--chip-color: var(--customer); --chip-bg: var(--customer-dim);">
+    <div class="legend-dot" style="background: var(--customer);"></div>
+    <span class="legend-label">Customer Intelligence</span>
+    <span class="legend-count">11</span>
+  </div>
+  <div class="legend-chip" data-filter="execution" style="--chip-color: var(--execution); --chip-bg: var(--execution-dim);">
+    <div class="legend-dot" style="background: var(--execution);"></div>
+    <span class="legend-label">Execution Intelligence</span>
+    <span class="legend-count">14</span>
+  </div>
+  <div class="legend-chip" data-filter="performance" style="--chip-color: var(--performance); --chip-bg: var(--performance-dim);">
+    <div class="legend-dot" style="background: var(--performance);"></div>
+    <span class="legend-label">Performance Intelligence</span>
+    <span class="legend-count">10</span>
+  </div>
+</div>
+
+<!-- VIEW TOGGLE -->
+<div class="view-controls">
+  <button class="view-btn active" data-view="matrix">Matrix View</button>
+  <button class="view-btn" data-view="sequence">Engagement Flow</button>
+  <button class="view-btn" data-view="frameworks">Shared Frameworks</button>
+</div>
+
+<!-- MATRIX VIEW -->
+<div class="matrix-container" id="matrixView">
+  <div class="matrix-grid" id="matrixGrid">
+    <!-- Generated by JS -->
+  </div>
+
+</div>
+
+<!-- ENGAGEMENT FLOW -->
+<div class="sequence-container" id="sequenceView">
+  <div id="sequencePath">
+    <!-- Generated by JS -->
+  </div>
+</div>
+
+<!-- FRAMEWORKS VIEW -->
+<div class="frameworks-container" id="frameworksView">
+  <div class="frameworks-grid" id="frameworksGrid">
+    <!-- Generated by JS -->
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-panel" id="detailPanel">
+    <!-- Generated by JS -->
+  </div>
+</div>
+
+<script>
+// ─── WORKSHOP DATA ───
+const PILLARS = {
+  revenue: { name: 'Revenue Intelligence', color: 'var(--revenue)', dim: 'var(--revenue-dim)', glow: 'var(--revenue-glow)', icon: '&#x1F4C8;', desc: 'Pipeline, CRM, attribution, data flow' },
+  customer: { name: 'Customer Intelligence', color: 'var(--customer)', dim: 'var(--customer-dim)', glow: 'var(--customer-glow)', icon: '&#x1F465;', desc: 'ICP, personas, journey, decisions' },
+  execution: { name: 'Execution Intelligence', color: 'var(--execution)', dim: 'var(--execution-dim)', glow: 'var(--execution-glow)', icon: '&#x26A1;', desc: 'GTM motions, playbooks, campaigns' },
+  performance: { name: 'Performance Intelligence', color: 'var(--performance)', dim: 'var(--performance-dim)', glow: 'var(--performance-glow)', icon: '&#x1F4CA;', desc: 'Unit economics, KPIs, optimization' }
+};
+
+const TIERS = {
+  foundation: { name: 'Foundation', level: 'Entry-Level Baseline', count: 10 },
+  intelligence: { name: 'Intelligence', level: 'Advanced Analytics & Advisory', count: 14 },
+  alignment: { name: 'Alignment', level: 'Executive Advisory — Ongoing Retainer', count: 1, unit: 'program' }
+};
+
+const WORKSHOPS = [
+  // FOUNDATION
+  {
+    id: 1, name: 'GTM Discovery Workshop', tier: 'foundation',
+    primary: ['revenue','customer','execution','performance'], secondary: [],
+    duration: '90 min', isAllPillars: true,
+    purpose: 'Maturity assessment across all 4 pillars to determine current state and strategic priorities.',
+    activities: [
+      '32 core questions (8 per pillar) using behavior-based discovery (Mom Test principles)',
+      'Score each pillar 1-4: Reactive, Structured, Proactive, Prescriptive',
+      'Revenue Health Dashboard: Pipeline Predictability, Conversion Efficiency, Customer Intelligence, Attribution Clarity, Growth Sustainability',
+      'GTM Efficiency Snapshot: CAC Payback, Cost of Growth, Demand Creation vs. Capture ratio',
+      'Identify top 3 gaps and priority recommendations'
+    ],
+    outputs: ['Discovery PRD for client sign-off', 'Maturity scores by pillar with evidence', 'Strategic priorities ranked by impact'],
+    frameworks: ['Artefact Formula (4 Pillars)', 'SPICED Framework', 'Maturity Assessment Model'],
+    gate: 'Discovery PRD sign-off required before Blueprint Workshop',
+    cellPlacement: 'all'
+  },
+  {
+    id: 2, name: 'Mid-Point Check', tier: 'foundation',
+    primary: ['revenue','customer','execution','performance'], secondary: [],
+    duration: '60 min', isAllPillars: true,
+    purpose: 'Mid-engagement checkpoint to validate progress against Discovery findings and adjust course.',
+    activities: [
+      'Re-assess maturity scores against baseline from Discovery',
+      'Validate implementation progress on Blueprint deliverables',
+      'Review scorecard metrics for early signals',
+      'Adjust priorities and timeline if needed'
+    ],
+    outputs: ['Updated maturity scores', 'Adjusted priority list', 'Revised timeline if needed'],
+    frameworks: ['Artefact Formula (4 Pillars)', 'Maturity Assessment Model', 'Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'all'
+  },
+  {
+    id: 3, name: 'GTM Blueprint Workshop', tier: 'foundation',
+    primary: ['revenue','execution'], secondary: ['customer','performance'],
+    duration: '2 hours',
+    purpose: 'Design the Growth Value Engine — acquisition pipeline architecture, demand creation/capture split, properties, and attribution. Focused on the pre-sale journey from awareness to closed-won.',
+    activities: [
+      'Section 0: Value Engine Framing — Identify dominant constraint, map 3 Value Engines, define Demand Creation vs. Demand Capture split and ratio targets (20 min)',
+      'Section 1: Growth Pipeline Design — Pipeline stages with exit criteria, identify Power Stages, define conversion triggers and handoff protocols between stages (35 min)',
+      'Section 2: Property Framework — Company, contact, and deal properties for CRM acquisition tracking (25 min)',
+      'Section 3: ICP Scoring — Operationalize ICP model as CRM scoring rules, lead routing by tier (25 min)',
+      'Section 4: Attribution Framework — Self-reported attribution design, software attribution mapping, dark funnel tracking methodology (25 min)'
+    ],
+    outputs: ['Blueprint PRD (acquisition sections)', 'Value Engine Map', 'Growth Pipeline design with exit criteria', 'Acquisition property framework for HubSpot', 'ICP scoring rules', 'Attribution model (incl. self-reported)'],
+    frameworks: ['Scorecard Architecture', 'Demand Creation vs. Capture', 'Scaling Constraints (Hormozi)'],
+    gate: 'Blueprint PRD sign-off required before Implementation phase',
+    cellPlacement: 'revenue'
+  },
+  {
+    id: 4, name: 'Ideal Customer Blueprint', tier: 'foundation',
+    primary: ['customer'], secondary: [],
+    duration: '90 min',
+    purpose: 'Define a structured ICP scoring model with tier classifications, anti-patterns, and demand signals. Amplified by SparkToro audience intelligence — behavioral data (content consumption, platform usage, bio keywords, AI tool adoption) layered on top of firmographic and strategic criteria for richer persona definitions.',
+    activities: [
+      'Review current segmentation approach and identify gaps',
+      'Analyze top 10 clients for firmographic, behavioral, and strategic patterns',
+      'SparkToro audience intelligence integration: pull behavioral signals (platform affinity, content consumption, podcast follows, bio keyword clusters, AI tool adoption rates) to enrich persona definitions beyond firmographics',
+      'Build 14.5-point scoring model: Firmographic (5 pts), Behavioral (5 pts), Strategic (4.5 pts) — SparkToro data feeds behavioral scoring weights',
+      'Define 4 tiers: Ideal (12-14.5), Strong (9-11.9), Moderate (6-8.9), Poor (0-5.9)',
+      'SparkToro competitive audience benchmarking: compare ICP audience profile vs. competitor audiences (platform usage overlap, age/seniority gap, bio keyword differentiation)',
+      'Identify Anti-ICP patterns from worst-fit clients',
+      'Extract Demand Signals: Demand Creation vs. Demand Capture sourcing',
+      'Build per-tier outreach playbook grounded in SparkToro channel/timing data: best channels, content hooks, optimal outreach windows'
+    ],
+    outputs: ['ICP Scoring Model document', 'SparkToro Bridge (behavioral signals → scoring weights)', 'Competitive audience intelligence report', 'HubSpot properties for ICP tracking', 'Tier-based lead routing rules', 'Anti-ICP disqualification criteria', 'Per-tier outreach playbook'],
+    frameworks: ['14.5-Point ICP Scoring', 'SPICED Framework', 'Demand Creation vs. Capture'],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 5, name: 'SPICED Framework Workshop', tier: 'foundation',
+    primary: ['customer'], secondary: ['execution'],
+    duration: '90 min',
+    purpose: 'Install the SPICED discovery methodology across the sales team for consistent qualification.',
+    activities: [
+      'Train team on SPICED elements: Situation, Pain, Impact, Critical Event, Decision',
+      'Build SPICED question guide per sales stage',
+      'Define CRM properties for SPICED capture at each stage',
+      'Practice role-plays with behavior-based questions'
+    ],
+    outputs: ['SPICED playbook', 'Discovery call scorecards', 'CRM property mapping for SPICED fields'],
+    frameworks: ['SPICED Framework'],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 6, name: 'GTM Motion Design', tier: 'foundation',
+    primary: ['execution'], secondary: ['revenue'],
+    duration: '90 min',
+    purpose: 'Operationalize the GTM motions defined in the Blueprint — assign ARR targets, resources, channels, playbooks, and capacity per motion. Produces the inputs that populate the Acquisition Formula.',
+    activities: [
+      'Take the Blueprint\'s motion definitions (Enterprise/Pro/Essentials) and assign ARR targets and revenue % allocation per motion',
+      'Allocate resources, channels, and playbooks per motion — who owns what, through which channels, with what cadence',
+      'Build capacity model per motion: headcount, activity volumes, and pipeline coverage needed to hit ARR targets',
+      'Map handoff protocols between motions and define escalation paths',
+      'Design acquisition playbook architecture: playbooks mapped to Power Stages per motion, 1-2 pages each with 5-15 steps, owner assignment, and success criteria'
+    ],
+    outputs: ['ARR targets and revenue allocation per motion', 'Resource and channel allocation per motion', 'Capacity model (headcount + activity volumes)', 'Acquisition playbook architecture (per motion)', 'Acquisition Formula input data (populated conversion rates and volume targets)'],
+    frameworks: ['Demand Creation vs. Capture'],
+    gate: null,
+    cellPlacement: 'execution'
+  },
+  {
+    id: 7, name: 'Acquisition Formula', tier: 'foundation',
+    primary: ['performance'], secondary: ['revenue'],
+    duration: '90 min',
+    purpose: 'Present and explain the assembled acquisition revenue math model. Walk the client through the WbD multiplicative pipeline formula populated from the GTM Motion Design outputs, ensure understanding of how small improvements compound, and validate the numbers before moving to forecasting.',
+    activities: [
+      'Present the WbD Acquisition Formula: ARR = Visitors × CR1 × CR2 × CR3 × CR4 × CR5 × ACV × Frequency — walk through each conversion rate, its benchmark, and how the client\'s numbers were derived from GTM Motion Design',
+      'Weakest Link Analysis: review the conversion rate with the biggest gap vs. benchmark, demonstrate the revenue impact of a 5% improvement at that point',
+      'Compound Improvement Model: demonstrate how 10% improvement at 3 conversion points produces 33% compound growth (multiplicative, not additive)',
+      'Constraint Diagnostic (Hormozi lens): rate 4 constraints (Lead Gen, Conversion, Delivery, Profitability) to identify dominant bottleneck — validate alignment with the formula findings',
+      'Validate acquisition efficiency benchmarks: CAC Payback (<12 mo), Cost of Growth (<1.5x) — ensure client understands the guardrails'
+    ],
+    outputs: ['Validated Acquisition Formula model (client-approved numbers)', 'Weakest Link report with improvement scenarios', 'Dominant Constraint declaration', 'Acquisition efficiency benchmarks understood and accepted', 'CRO Acquisition Formula Calculator walkthrough completed'],
+    frameworks: ['Revenue Formula Engine', 'Scaling Constraints (Hormozi)', 'Passetto GTM Efficiency'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+  {
+    id: 23, name: 'Revenue Baseline & Forecasting', tier: 'foundation',
+    primary: ['performance'], secondary: ['revenue'],
+    duration: '90 min',
+    purpose: 'Bridge between the Acquisition Formula math model and the Dashboard DITL visualization. Extract real conversion rates from HubSpot, build the first pipeline-based revenue forecast, and set quarterly targets per role.',
+    activities: [
+      'Extract actual CR1-CR5 conversion rates from HubSpot pipeline data (not estimates — real numbers from the last 6-12 months)',
+      'Populate the CRO Acquisition Formula Calculator with real client data — compare actuals vs. WbD benchmarks',
+      'Construct first pipeline-based revenue forecast: current pipeline × stage-weighted conversion probabilities = projected ARR',
+      'Set quarterly and monthly targets per role and per pipeline stage — cascade from ARR target down to activity metrics',
+      'Define Red/Yellow/Green thresholds for each KPI that will power the Dashboard DITL scorecards'
+    ],
+    outputs: ['CRO Formula tab configured with real client data', 'Pipeline-based revenue forecast (current quarter + next quarter)', 'Quarterly/monthly targets per role', 'Stage-weighted conversion probability model', 'KPI threshold definitions (R/Y/G) for scorecards', 'Gap analysis: current trajectory vs. revenue target'],
+    frameworks: ['Revenue Formula Engine', 'Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+  {
+    id: 8, name: 'Dashboard DITL', tier: 'foundation',
+    primary: ['performance'], secondary: [],
+    duration: '60 min',
+    purpose: 'Design role-based dashboards mapped to each team member\'s daily workflow.',
+    activities: [
+      'Map each role\'s "Day in the Life" workflow',
+      'Define what metrics each role checks and when',
+      'Design dashboard views per role (CEO, Sales, Marketing, CS)',
+      'Set alert thresholds for Red/Yellow/Green status'
+    ],
+    outputs: ['Role-based dashboard specs', 'Daily workflow maps', 'Alert threshold definitions'],
+    frameworks: ['Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+
+  {
+    id: 21, name: 'CRM Data Hygiene & Governance', tier: 'foundation',
+    primary: ['revenue'], secondary: ['execution'],
+    duration: '90 min',
+    purpose: 'Establish data quality standards, taxonomy conventions, hygiene processes, and governance protocols to ensure the CRM foundation supports all other pillars reliably.',
+    activities: [
+      'Audit current CRM data quality: completeness rates, duplicate %, field decay, stale records',
+      'Define taxonomy standards: naming conventions for properties, pipelines, lifecycle stages, campaigns, and lists — ensures consistency across all CRM objects and reporting',
+      'Define data entry standards and required fields per object (Company, Contact, Deal)',
+      'Build data hygiene playbooks: deduplication rules, enrichment sources, decay management cadence',
+      'Design governance model: data owners per object, review cadence, escalation for violations',
+      'Set up Data Quality Scorecard with Red/Yellow/Green thresholds (completeness >90%, duplicates <3%, decay <10%)',
+      'Define automation rules: auto-merge duplicates, enrichment triggers, lifecycle stage cleanup'
+    ],
+    outputs: ['Data Quality Audit report (current state)', 'Taxonomy Standards document (naming conventions for all CRM objects)', 'Data Entry Standards document', 'Data Hygiene Playbook (dedup, enrichment, decay)', 'Governance model (owners, cadence, escalation)', 'Data Quality Scorecard with thresholds', 'HubSpot workflow specs for automation'],
+    frameworks: ['Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'revenue'
+  },
+
+  // INTELLIGENCE
+  {
+    id: 9, name: 'Revenue Operations Design', tier: 'intelligence',
+    primary: ['revenue'], secondary: ['execution'],
+    duration: '2 hours',
+    purpose: 'Design the RevOps function — roles, data flows, operational playbooks, and meeting rhythm.',
+    activities: [
+      'Define RevOps roles and responsibilities',
+      'Map data flow between CRM, marketing automation, CS tools',
+      'Build operational playbooks for recurring processes',
+      'Design handoff automation between systems',
+      'Define meeting rhythm: weekly team cadence, monthly business review, quarterly planning — agenda templates, attendees, escalation protocols'
+    ],
+    outputs: ['RevOps org chart', 'Data flow diagram', 'Operational playbooks', 'Meeting rhythm specification (weekly/monthly/quarterly cadence)'],
+    frameworks: ['Artefact Formula (4 Pillars)'],
+    gate: null,
+    cellPlacement: 'revenue'
+  },
+  {
+    id: 10, name: 'Revenue Performance Diagnostic', tier: 'intelligence',
+    primary: ['performance'], secondary: ['revenue'],
+    duration: '2.5 hours',
+    purpose: 'Deep-dive diagnostic on revenue performance drivers, pipeline health, velocity metrics, and compound improvement scenarios. Builds on the Foundation baseline to identify where optimization will have the highest ROI.',
+    activities: [
+      'Pipeline velocity analysis: average days per stage, stage-to-stage velocity trends, velocity by segment/motion/rep',
+      'Pipeline health assessment: coverage ratio (target 3-4x), pipeline aging (deals >2x avg cycle), stall rate per stage, deal decay curve',
+      'Bottleneck and leakage analysis: identify stages with highest drop-off, map reasons for loss/stall at each stage',
+      'Compare actual CR1-CR5 against baseline from Revenue Baseline workshop — measure drift and improvement since Foundation',
+      'Model compound improvement scenarios: 5%/10%/15% improvement at weakest conversion points, calculate cascading ARR impact',
+      'Run Constraint Diagnostic refresh: has the dominant constraint shifted since Foundation? Update lever priorities',
+      'Benchmark against industry data and historical cohorts — identify trends (improving, declining, plateauing)'
+    ],
+    outputs: ['Pipeline Velocity Report (days per stage, trends, by segment)', 'Pipeline Health Scorecard (coverage, aging, stall rates, decay)', 'Bottleneck Map with root causes per stage', 'Compound Improvement Model (3 scenarios)', 'Updated Constraint Diagnostic', 'Performance trend analysis vs. baseline'],
+    frameworks: ['Artefact Formula (4 Pillars)', 'Maturity Assessment Model', 'Revenue Formula Engine', 'Scaling Constraints (Hormozi)', 'Intelligence Compound Effect'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+  {
+    id: 11, name: 'Revenue Accountability Framework', tier: 'intelligence',
+    primary: ['revenue'], secondary: ['execution'],
+    duration: '90 min',
+    purpose: 'Define accountability structure — who owns which stages, playbooks, and metrics.',
+    activities: [
+      'Map roles to Power Stages in the pipeline',
+      'Define "sandboxes": stages + playbooks + metrics per role',
+      'Implement "No playbook, no hire" rule',
+      'Design performance expectations per sandbox'
+    ],
+    outputs: ['Role-to-stage mapping', 'Sandbox definitions', 'Accountability matrix'],
+    frameworks: ['Artefact Formula (4 Pillars)', 'Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'revenue'
+  },
+  {
+    id: 12, name: 'Customer Decision Journey', tier: 'intelligence',
+    primary: ['customer'], secondary: ['execution'],
+    duration: '2 hours',
+    purpose: 'Map the full 8-stage Customer Value Journey and diagnose the Bow Tie imbalance.',
+    activities: [
+      'Map all 8 CVJ stages: Create Demand → Capture → Convert → Onboard & Excite → Deliver Impact → Expand → Renew → Advocate & Refer',
+      'Assess maturity at each stage (1-5 scale)',
+      'Identify Bow Tie imbalance (acquisition vs. retention investment)',
+      'Design Recurring Impact mechanism',
+      'Define First Impact milestone for onboarding'
+    ],
+    outputs: ['CVJ Stage Maturity Assessment', 'Bow Tie investment rebalancing plan', 'First Impact definition'],
+    frameworks: ['SPICED Framework', 'Customer Value Journey (8-Stage)'],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 13, name: 'Competitive Positioning', tier: 'intelligence',
+    primary: ['customer'], secondary: ['execution'],
+    duration: '90 min',
+    purpose: 'Establish competitive differentiation, battlecards, and messaging hierarchy.',
+    activities: [
+      'Map competitive landscape and positioning',
+      'Build competitive battlecards per key competitor',
+      'Integrate win/loss insights into positioning',
+      'Define messaging hierarchy (company → product → feature)'
+    ],
+    outputs: ['Competitive battlecards', 'Positioning matrix', 'Messaging hierarchy document'],
+    frameworks: [],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 14, name: 'Win-Loss Framework', tier: 'intelligence',
+    primary: ['customer'], secondary: ['performance'],
+    duration: '90 min',
+    purpose: 'Build systematic win/loss analysis to continuously refine ICP and messaging.',
+    activities: [
+      'Design win/loss interview protocol',
+      'Build analysis framework (themes, patterns, quantification)',
+      'Define feedback loop to ICP scoring and positioning',
+      'Set up quarterly win/loss review cadence'
+    ],
+    outputs: ['Win/loss interview protocol', 'Analysis framework template', 'Quarterly review process'],
+    frameworks: ['SPICED Framework', '14.5-Point ICP Scoring'],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 15, name: 'GTM Performance Program Design', tier: 'intelligence',
+    primary: ['execution'], secondary: ['performance'],
+    duration: '90 min',
+    purpose: 'Build the performance management system for GTM teams — metrics, coaching, compensation.',
+    activities: [
+      'Define performance metrics per GTM role',
+      'Build coaching frameworks tied to Power Stage metrics',
+      'Design compensation alignment with revenue goals',
+      'Set up rep scorecards with leading/lagging indicators'
+    ],
+    outputs: ['Role performance metrics', 'Coaching framework', 'Compensation alignment model'],
+    frameworks: ['Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'execution'
+  },
+  {
+    id: 16, name: 'Customer Growth Formula', tier: 'intelligence',
+    primary: ['customer'], secondary: ['revenue'],
+    duration: '90 min',
+    purpose: 'Design the expansion and retention engine — upsell triggers, renewal process, and growth playbooks.',
+    activities: [
+      'Define expansion triggers: First Impact achieved, new pains surfaced, maturity Level 3+',
+      'Build upsell/cross-sell playbooks per segment',
+      'Design renewal process with early warning system',
+      'Map Customer Health Score components'
+    ],
+    outputs: ['Expansion trigger map', 'Upsell/cross-sell playbooks', 'Renewal process design', 'Customer Health Score model'],
+    frameworks: ['Fulfillment Engine', 'Customer Value Journey (8-Stage)'],
+    gate: null,
+    cellPlacement: 'customer'
+  },
+  {
+    id: 17, name: 'Revenue Performance System', tier: 'intelligence',
+    primary: ['performance'], secondary: ['revenue','execution'],
+    duration: '2 hours',
+    purpose: 'End-to-end revenue performance management — integrated scorecards, review rhythm, experimentation.',
+    activities: [
+      'Integrate all scorecards into unified performance view',
+      'Build cross-functional review rhythm (weekly/monthly/quarterly)',
+      'Establish experimentation framework for testing hypotheses',
+      'Define escalation protocols for Red metrics'
+    ],
+    outputs: ['Integrated scorecard system', 'Review meeting agendas', 'Experimentation framework'],
+    frameworks: ['Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+
+  {
+    id: 22, name: 'Fulfillment Engine Design', tier: 'intelligence',
+    primary: ['execution'], secondary: ['customer'],
+    duration: '2 hours',
+    purpose: 'Design the complete post-sale Fulfillment Value Engine — onboarding through expansion. Maps the delivery system that turns closed deals into recurring revenue and advocacy.',
+    activities: [
+      'Map the 5 Fulfillment Engine stages: Onboard, Deliver, Review, Renew, Expand — with exit criteria and owners per stage',
+      'Define First Impact milestone: what "success" looks like before onboarding is complete, and time-to-First-Impact target',
+      'Design Sales-to-Delivery handoff protocol: what data transfers, who owns the transition, SPICED context pass-through',
+      'Build SPICED Refresh protocol: how CS re-discovers evolving pains at Review stage to surface expansion opportunities',
+      'Create Expansion Trigger Map: conditions that signal upsell/cross-sell readiness (First Impact achieved, new pains surfaced, maturity Level 3+)',
+      'Design Fulfillment Scorecard: delivery metrics (Time to First Impact, NPS/CSAT, Renewal Rate, Expansion Rate), Red/Yellow/Green thresholds',
+      'Define fulfillment properties for CRM: delivery stage, health score, First Impact date, renewal date, expansion signals'
+    ],
+    outputs: ['Fulfillment Engine stage map with exit criteria', 'First Impact definition and targets', 'Sales-to-Delivery handoff protocol', 'SPICED Refresh playbook', 'Expansion Trigger Map', 'Fulfillment Scorecard template', 'CRM fulfillment properties spec'],
+    frameworks: ['Fulfillment Engine', 'Customer Value Journey (8-Stage)', 'SPICED Framework', 'Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'execution'
+  },
+
+  {
+    id: 24, name: 'Retention & Expansion Formula', tier: 'intelligence',
+    primary: ['performance'], secondary: ['customer'],
+    duration: '90 min',
+    purpose: 'Build the retention and expansion revenue model using Winning by Design\'s NRR compounding formula. Models customer lifetime value, expansion economics, and the compounding effect of Net Revenue Retention. The counterpart to the Foundation-tier Acquisition Formula — together they form the complete revenue math engine.',
+    activities: [
+      'Build the Retention & Expansion Formula: LTV = Σ(Base ARR × NRR^t) — model the compounding effect of Net Revenue Retention over 1, 3, and 5-year horizons',
+      'NRR component analysis: break down NRR into gross retention, expansion, contraction, and churn — identify which lever has the most upside',
+      'Build NRR baseline from actual retention and expansion data — compare vs. benchmarks (90% contraction, 100% flat, 110% healthy, 120% strong)',
+      'Customer cohort analysis: segment NRR by ICP tier, deal size, and acquisition channel to identify which customers compound best',
+      'LTV:CAC modeling: calculate ratio using Acquisition Formula CAC + Retention Formula LTV — validate unit economics (target >8:1 for B2B services)',
+      'Expansion trigger mapping: identify the signals and milestones that predict expansion revenue — connect to Fulfillment Engine (#22) stage exits'
+    ],
+    outputs: ['Retention Formula model (NRR compounding) configured in CRO', 'NRR component breakdown with improvement scenarios', 'Customer cohort LTV analysis', 'LTV:CAC ratio and unit economics validation', 'Expansion trigger map linked to Fulfillment Engine', 'NRR target-setting by segment'],
+    frameworks: ['Revenue Formula Engine', 'Fulfillment Engine', 'Passetto GTM Efficiency', 'Scorecard Architecture'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+  {
+    id: 25, name: 'Growth Scorecard', tier: 'intelligence',
+    primary: ['performance'], secondary: ['execution'],
+    duration: '90 min',
+    purpose: 'Build the full-funnel strategic scorecard covering every stage of the Customer Value Journey plus the Evergreen Financial Matrix. Assembles Foundation inputs (ARR targets from GTM Motion Design, baselines from Revenue Baseline, daily views from Dashboard DITL) into a unified leadership measurement system reviewed quarterly.',
+    activities: [
+      'Define KPIs for each CVJ stage: Awareness (reach, impressions, brand share), Consideration (engagement, content consumption, MQL volume), Decision (SQL conversion, pipeline velocity, proposal rate), Conversion (win rate, deal size, sales cycle), Retention (NRR, churn rate, time-to-first-impact), Advocacy (referrals, NPS, case studies)',
+      'Build the Evergreen Financial Matrix: recurring revenue health, gross margin, CAC Payback, LTV:CAC, Cost of Growth, distributable cash — the financial layer that underpins all stage metrics',
+      'Set Red/Yellow/Green thresholds for each KPI using WbD benchmarks and client-specific targets from Revenue Baseline (#23)',
+      'Connect scorecard stages to responsible roles and teams — who owns which metrics and what actions they trigger',
+      'Establish scorecard review cadence: weekly operational (stage-level), monthly strategic (cross-stage trends), quarterly executive (full scorecard + financial matrix)',
+      'Configure Growth Scorecard in the CRO Performance Dashboard — live view with stage drill-downs and trend visualization'
+    ],
+    outputs: ['Full-funnel Growth Scorecard (6 CVJ stages + Financial Matrix)', 'Growth Scorecard templates (Company, Growth, Fulfillment)', 'KPI definitions with R/Y/G thresholds per stage', 'Role-to-metric ownership map', 'Scorecard review cadence and meeting rhythm', 'CRO Performance Dashboard configured with live scorecard'],
+    frameworks: ['Scorecard Architecture', 'Customer Value Journey (8-Stage)', 'Fulfillment Engine'],
+    gate: null,
+    cellPlacement: 'performance'
+  },
+
+  // INTELLIGENCE — ADVISORY PROGRAMS (moved from Alignment to balance pillar coverage)
+  {
+    id: 18, name: 'Content & Demand Advisory', tier: 'intelligence',
+    primary: ['execution'], secondary: ['customer'],
+    duration: 'Quarterly',
+    isProgram: true,
+    purpose: 'Ongoing strategic advisory on content-revenue alignment. Quarterly reviews of content performance against pipeline impact, demand creation vs. capture ratio evolution, and editorial strategy recalibration based on intelligence accumulated in the system.',
+    activities: [
+      'Quarterly content-to-pipeline impact review — which content drives qualified pipeline vs. vanity metrics',
+      'Demand Creation vs. Capture ratio analysis and rebalancing recommendations',
+      'ICP engagement pattern review — which segments respond to which content types and channels',
+      'Editorial strategy recalibration based on competitive positioning shifts and market signals',
+      'Content scorecard review and target-setting for next quarter'
+    ],
+    outputs: ['Quarterly content performance report', 'Demand creation/capture ratio analysis', 'Updated editorial strategy recommendations', 'Content scorecard with next-quarter targets'],
+    frameworks: ['Customer Value Journey (8-Stage)', 'Demand Creation vs. Capture', 'Revenue Formula Engine'],
+    gate: 'Requires active Foundation engagement history',
+    cellPlacement: 'execution'
+  },
+  {
+    id: 19, name: 'Revenue Technology & Operations Advisory', tier: 'intelligence',
+    primary: ['revenue'], secondary: ['performance'],
+    duration: 'Quarterly',
+    isProgram: true,
+    purpose: 'Ongoing strategic advisory on tech stack optimization, integration health, and operational efficiency. Quarterly reviews ensure the revenue operating system evolves with the business rather than becoming technical debt.',
+    activities: [
+      'Tech stack health audit — integration uptime, data flow integrity, automation performance',
+      'CRO platform utilization review — which features drive value, which are underused',
+      'Data quality governance check — hygiene scores, enrichment gaps, deduplication status',
+      'Operational efficiency benchmarking — Cost of Growth, CAC Payback trends over time',
+      'Technology roadmap review and next-quarter implementation priorities'
+    ],
+    outputs: ['Tech stack health report', 'CRO utilization analysis', 'Data quality scorecard', 'Updated technology roadmap', 'Efficiency benchmark trends'],
+    frameworks: ['Scorecard Architecture', 'Revenue Formula Engine'],
+    gate: 'Requires active Foundation engagement history',
+    cellPlacement: 'revenue'
+  },
+
+  // ALIGNMENT — EXECUTIVE ADVISORY (Continuity Offer / Ongoing Retainer — the capstone)
+  {
+    id: 20, name: 'Executive Revenue Alignment', tier: 'alignment',
+    primary: ['revenue','customer','execution','performance'], secondary: [],
+    duration: 'Quarterly', isAllPillars: true,
+    isProgram: true,
+    purpose: 'Quarterly executive alignment session bringing together leadership across Marketing, Sales, Customer Success, and Operations. Reviews cross-functional performance, resolves systemic bottlenecks, and sets strategic priorities for the next quarter. This is the capstone of the Intelligence Compound Effect — where accumulated system intelligence drives executive decisions.',
+    activities: [
+      'Cross-functional performance review — each team presents their scorecard results and constraint analysis',
+      'Shared metrics and SLA review — are handoff protocols working? Where are the friction points?',
+      'Quarterly OKR retrospective and next-quarter goal-setting tied to the WbD Acquisition Formula',
+      'Constraint Diagnostic refresh — has the dominant bottleneck shifted? New lever selection for next quarter',
+      'Intelligence Compound Effect review — what did the system learn this quarter that changes our strategy?',
+      'Strategic priorities alignment — executive consensus on top 3 bets for next quarter'
+    ],
+    outputs: ['Quarterly executive alignment report', 'Cross-functional scorecard summary', 'Updated OKRs and strategic priorities', 'Constraint shift analysis', 'Next-quarter action plan'],
+    frameworks: ['Artefact Formula (4 Pillars)', 'Scorecard Architecture', 'Scaling Constraints (Hormozi)', 'Revenue Formula Engine', 'Intelligence Compound Effect'],
+    gate: 'Requires active Foundation + Intelligence engagement history',
+    cellPlacement: 'all'
+  }
+];
+
+const FRAMEWORKS = [
+  // ─── ARTEFACT PROPRIETARY ───
+  {
+    name: 'Artefact Formula (4 Pillars)',
+    category: 'proprietary',
+    desc: 'The core methodology — Revenue, Customer, Execution, and Performance Intelligence as a reinforcing loop. Each pillar feeds the others, creating the Intelligence Compound Effect.',
+    source: 'Artefact Ventures',
+    usedBy: [1, 2, 9, 10, 11, 20]
+  },
+  {
+    name: 'SPICED Framework',
+    category: 'proprietary',
+    desc: 'Situation, Pain, Impact, Critical Event, Decision — the discovery methodology installed across sales and CS teams for consistent qualification and insight capture.',
+    source: 'Artefact Ventures',
+    usedBy: [1, 4, 5, 12, 14, 22]
+  },
+  {
+    name: 'Intelligence Compound Effect',
+    category: 'proprietary',
+    desc: 'The thesis: every data point captured today makes tomorrow\'s decisions more accurate, faster, and more profitable. Intelligence appreciates while frameworks decay (73% methodology decay within 18 months).',
+    source: 'Artefact Ventures',
+    usedBy: [10, 20]
+  },
+  {
+    name: '14.5-Point ICP Scoring',
+    category: 'proprietary',
+    desc: 'Structured scoring model: Firmographic (5 pts), Behavioral (5 pts), Strategic (4.5 pts). 4 tiers: Ideal (12-14.5), Strong (9-11.9), Moderate (6-8.9), Poor (0-5.9). Includes Anti-ICP patterns.',
+    source: 'Artefact Ventures',
+    usedBy: [4, 14]
+  },
+  {
+    name: 'Maturity Assessment Model',
+    category: 'proprietary',
+    desc: '4-level maturity scoring per pillar: Reactive (1), Structured (2), Proactive (3), Prescriptive (4). Behavior-based assessment using Mom Test principles — measures what teams actually do, not what they claim.',
+    source: 'Artefact Ventures',
+    usedBy: [1, 2, 10]
+  },
+  {
+    name: 'Fulfillment Engine',
+    category: 'proprietary',
+    desc: '5 stages (Onboard, Deliver, Review, Renew, Expand) with First Impact definition, SPICED Refresh protocol, Sales-to-Delivery handoff, and expansion triggers.',
+    source: 'Artefact Ventures',
+    usedBy: [16, 22, 24, 25]
+  },
+  // ─── ARTEFACT ADAPTED ───
+  {
+    name: 'Customer Value Journey (8-Stage)',
+    category: 'adapted',
+    desc: 'Full lifecycle: Create Demand → Capture → Convert → Onboard & Excite → Deliver Impact → Expand → Renew → Advocate & Refer. Integrates WbD Bow Tie model and Recurring Impact concept.',
+    source: 'Adapted from Ryan Deiss + Winning by Design',
+    usedBy: [12, 16, 18, 22, 25]
+  },
+  {
+    name: 'Demand Creation vs. Capture',
+    category: 'adapted',
+    desc: 'Separates demand generation into creation (building awareness in prospects not yet in-market) vs. capture (converting already-interested buyers). Includes Self-Reported Attribution for dark funnel visibility.',
+    source: 'Adapted from Chris Walker / Refine Labs',
+    usedBy: [3, 4, 6, 18]
+  },
+  {
+    name: 'Scorecard Architecture',
+    category: 'adapted',
+    desc: '3 scorecard types (Company, Growth, Fulfillment) with Evergreen vs. Northstar metrics, Red/Yellow/Green thresholds, Activity vs. Impact test, and meeting rhythm integration (weekly/monthly/quarterly).',
+    source: 'Adapted from ScalableOS + EOS + Passetto',
+    usedBy: [2, 3, 8, 11, 15, 17, 19, 20, 21, 22, 23, 24, 25]
+  },
+  {
+    name: 'Revenue Formula Engine',
+    category: 'adapted',
+    desc: 'WbD multiplicative Acquisition Formula (ARR = Visitors × CR1-5 × ACV × Frequency) + NRR compounding retention model (LTV = Σ Base ARR × NRR^t). The math engine behind the CRO Formula tab.',
+    source: 'Adapted from Winning by Design',
+    usedBy: [7, 10, 18, 19, 20, 23, 24]
+  },
+  // ─── EXTERNAL REFERENCE ───
+  {
+    name: 'Scaling Constraints (Hormozi)',
+    category: 'external',
+    desc: '4 Constraints diagnostic (Lead Generation, Conversion, Delivery, Profitability) to identify the dominant bottleneck. Maps to WbD conversion rates for quantification. Includes Compound Improvement Model.',
+    source: 'Alex Hormozi — $100M Offers / $100M Leads',
+    usedBy: [3, 7, 10, 20]
+  },
+  {
+    name: 'Passetto GTM Efficiency',
+    category: 'external',
+    desc: 'GTM efficiency benchmarks: CAC Payback Period (<12 months healthy), Cost of Growth (<1.5x efficient), Revenue Architecture validation (new logo vs. expansion split).',
+    source: 'Passetto',
+    usedBy: [7, 24]
+  }
+];
+
+// ─── STATE ───
+let activeFilter = 'all';
+let activeView = 'matrix';
+
+// ─── RENDER MATRIX ───
+function renderMatrix() {
+  const grid = document.getElementById('matrixGrid');
+  grid.innerHTML = '';
+
+  // Corner cell
+  grid.innerHTML += `<div class="corner-cell"><div class="corner-label">TIERS <span class="corner-arrow-h">&#x2192;</span> PILLARS</div></div>`;
+
+  // Column headers
+  Object.entries(PILLARS).forEach(([key, p]) => {
+    grid.innerHTML += `
+      <div class="col-header">
+        <div class="col-header-icon" style="background: ${p.dim};">${p.icon}</div>
+        <div class="col-header-title" style="color: ${p.color};">${p.name}</div>
+        <div class="col-header-desc">${p.desc}</div>
+      </div>
+    `;
+  });
+
+  // Rows
+  Object.entries(TIERS).forEach(([tierKey, tier]) => {
+    // Standard row label for all tiers (uniform layout)
+    grid.innerHTML += `
+      <div class="row-label">
+        <div class="row-label-inner">
+          <div class="row-label-title">${tier.name}</div>
+          <div class="row-label-count">${tier.count} ${tier.unit || 'workshops'}</div>
+          <div class="row-label-level">${tier.level}</div>
+        </div>
+      </div>
+    `;
+
+    // All pillar cells — all-pillar workshops appear in every cell with a visual badge
+    Object.keys(PILLARS).forEach(pillarKey => {
+      const cellWorkshops = getWorkshopsForCell(tierKey, pillarKey);
+      let cellHtml = `<div class="matrix-cell" data-tier="${tierKey}" data-pillar="${pillarKey}">`;
+
+      if (cellWorkshops.length === 0) {
+        cellHtml += `<div class="empty-cell-hint">No primary workshops</div>`;
+      }
+
+      cellWorkshops.forEach(w => {
+        const isAllP = w.isAllPillars;
+        const accentColor = isAllP ? 'var(--all-pillars)' : PILLARS[w.primary[0]].color;
+        const glowColor = isAllP ? 'var(--all-pillars-glow)' : PILLARS[w.primary[0]].glow;
+        const isActive = shouldHighlight(w);
+
+        cellHtml += `
+          <div class="workshop-card ${isActive ? '' : (activeFilter !== 'all' ? 'dimmed' : '')}"
+               style="--card-accent: ${accentColor}; --card-glow: ${glowColor};"
+               onclick="openDetail(${w.id})"
+               data-id="${w.id}">
+            <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:${accentColor};border-radius:3px 0 0 3px;"></div>
+            ${!isAllP && w.primary.length + w.secondary.length > 1 ? `<span class="span-indicator">+${w.primary.length + w.secondary.length - 1}</span>` : ''}
+            <div class="card-number">${w.isProgram ? '<span class="program-badge">ADVISORY</span>' : `#${String(w.id).padStart(2,'0')}`}${w.duration ? ` &middot; ${w.duration}` : ''}</div>
+            <div class="card-title">${w.name}</div>
+            <div class="card-pillars">
+              ${isAllP
+                ? '<span class="pillar-tag primary" style="background:var(--all-pillars-dim);color:var(--all-pillars);font-size:7px;">ALL PILLARS</span>'
+                : w.primary.map(p => `<span class="pillar-tag primary" style="background:${PILLARS[p].dim};color:${PILLARS[p].color};">${p.slice(0,3).toUpperCase()}</span>`).join('') +
+                  w.secondary.map(p => `<span class="pillar-tag secondary" style="background:${PILLARS[p].dim};color:${PILLARS[p].color};">${p.slice(0,3).toUpperCase()}</span>`).join('')
+              }
+            </div>
+          </div>
+        `;
+      });
+
+      cellHtml += `</div>`;
+      grid.innerHTML += cellHtml;
+    });
+  });
+}
+
+function getWorkshopsForCell(tier, pillar) {
+  return WORKSHOPS.filter(w => {
+    if (w.tier !== tier) return false;
+    if (w.cellPlacement === 'all') return true;
+    if (w.cellPlacement === pillar) return true;
+    return false;
+  });
+}
+
+function shouldHighlight(w) {
+  if (activeFilter === 'all') return true;
+  return w.primary.includes(activeFilter) || w.secondary.includes(activeFilter);
+}
+
+// ─── RENDER ENGAGEMENT FLOW (JOURNEY) ───
+function renderSequence() {
+  const container = document.getElementById('sequencePath');
+
+  function workshopCard(w, valueText, outputs) {
+    const color = w.isAllPillars ? 'var(--all-pillars)' : PILLARS[w.primary[0]].color;
+    return `
+      <div class="step-card" onclick="openDetail(${w.id})" style="--card-accent: ${color}; border-left: 3px solid ${color};">
+        <div class="step-card-header">
+          <span class="step-card-name">${w.isProgram ? '' : '#' + String(w.id).padStart(2,'0') + ' '}${w.name}</span>
+          <span class="step-card-duration">${w.duration || ''}</span>
+        </div>
+        <div class="step-value">${valueText}</div>
+        <div class="step-outputs">${outputs.map(o => `<span class="output-tag">${o}</span>`).join('')}</div>
+      </div>`;
+  }
+
+  function valueMoment(icon, text) {
+    return `<div class="value-moment"><span class="value-moment-icon">${icon}</span><span class="value-moment-text">${text}</span></div>`;
+  }
+
+  function branchItem(w, valueText) {
+    const color = w.isAllPillars ? 'var(--all-pillars)' : (w.color || PILLARS[w.primary[0]].color);
+    return `<div class="branch-item" onclick="${w.id !== 'rfm' ? `openDetail(${w.id})` : ''}">
+      <div class="branch-item-dot" style="background: ${color};"></div>
+      <div><div class="branch-item-name">${w.name}</div>${valueText ? `<div class="branch-item-value">${valueText}</div>` : ''}</div>
+    </div>`;
+  }
+
+  let html = '';
+
+  // ════════════════════════════════════════════
+  // PHASE 1: FOUNDATION
+  // ════════════════════════════════════════════
+  html += `<div class="journey-phase">
+    <div class="phase-header foundation">
+      <span class="phase-badge foundation">Foundation</span>
+      <span class="phase-title">Build the Revenue Operating System</span>
+      <span class="phase-subtitle">Where we earn trust through clarity</span>
+    </div>
+    <div class="journey-track foundation">`;
+
+  // Step 1: Assess
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--all-pillars);"></div>
+    <div class="step-label">Step 1 — Assess</div>
+    ${workshopCard(WORKSHOPS[0],
+      'First honest assessment of your revenue system. 32 questions across all 4 pillars reveal where the real gaps are — often in places leadership didn\'t expect.',
+      ['Discovery PRD', 'Maturity Scores', 'Priority Roadmap']
+    )}
+    <div class="step-gate">&#x1F512; Discovery PRD sign-off — client validates maturity findings and agrees on priorities</div>
+  </div>`;
+
+  html += valueMoment('&#x2728;', '<strong>Client sees gaps they didn\'t know existed</strong> — maturity data becomes the shared language for every conversation going forward');
+
+  // Step 2: Validate Discovery
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--all-pillars);"></div>
+    <div class="step-label">Step 2 — Validate</div>
+    ${workshopCard(WORKSHOPS[1],
+      'Mid-engagement checkpoint: validate Discovery findings with leadership, confirm priority areas, and align on the path forward before designing the architecture.',
+      ['Validated Maturity Scores', 'Confirmed Priority Areas', 'Adjusted Scope']
+    )}
+  </div>`;
+
+  html += valueMoment('&#x1F91D;', '<strong>Alignment locked in</strong> — leadership confirms the diagnosis before we prescribe the solution');
+
+  // Step 3: Architect
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--revenue);"></div>
+    <div class="step-label">Step 3 — Architect</div>
+    ${workshopCard(WORKSHOPS[2],
+      'Design the complete Revenue Operating System on paper before touching the CRM. Pipeline architecture, properties, attribution framework, scorecards — everything in one blueprint.',
+      ['Blueprint PRD', 'Pipeline Architecture', 'Attribution Framework', 'Scorecard Design']
+    )}
+    <div class="step-gate">&#x1F512; Blueprint PRD sign-off — client approves the full revenue architecture before implementation</div>
+  </div>`;
+
+  html += valueMoment('&#x1F525;', '<strong>Transformation becomes visible</strong> — client sees their entire revenue architecture designed. "This is what we\'ve been missing."');
+
+  // Step 4: Define
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--customer);"></div>
+    <div class="step-label">Step 4 — Define</div>
+    <div class="step-parallel">
+      ${workshopCard(WORKSHOPS[3],
+        'Define WHO you should sell to — with data, not gut feel. SparkToro reveals behavioral patterns competitors can\'t see.',
+        ['ICP Scoring Model', 'SparkToro Intelligence', 'Tier Classifications']
+      )}
+      ${workshopCard(WORKSHOPS[4],
+        'Build the discovery playbook your team uses to uncover real buyer pain — not surface-level symptoms.',
+        ['SPICED Playbook', 'Question Framework', 'Deal Qualification Criteria']
+      )}
+    </div>
+    <div class="step-gate">&#x1F512; ICP Model sign-off — client validates ideal customer definitions and scoring criteria</div>
+  </div>`;
+
+  html += valueMoment('&#x1F50E;', '<strong>Ideal customer crystallized</strong> — behavioral data reveals who to pursue and who to disqualify. Team stops wasting time on poor-fit prospects.');
+
+  // Step 5: Operationalize
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--execution);"></div>
+    <div class="step-label">Step 5 — Operationalize</div>
+    ${workshopCard(WORKSHOPS[5],
+      'Take the Blueprint\'s motion definitions and make them operational — ARR targets, resource allocation, channel strategy, and capacity models per motion.',
+      ['ARR Targets per Motion', 'Resource Allocation', 'Capacity Model']
+    )}
+    <div class="step-gate">&#x1F512; Motion Plan sign-off — client approves ARR targets, resource allocation, and capacity model</div>
+  </div>`;
+
+  html += valueMoment('&#x1F4A1;', '<strong>Strategy becomes numbers</strong> — abstract motions turn into concrete targets with clear ownership');
+
+  // Step 6: Revenue Math
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--performance);"></div>
+    <div class="step-label">Step 6 — Revenue Math</div>
+    ${workshopCard(WORKSHOPS[6],
+      'The compound improvement demo: 10% better at 3 conversion points = 33% revenue growth. Walk through the assembled formula, validate every number, and identify the single highest-leverage improvement.',
+      ['Validated Acquisition Formula', 'Weakest Link Report', 'Constraint Declaration']
+    )}
+    <div class="step-gate">&#x1F512; Formula Validation sign-off — client confirms conversion rates, benchmarks, and improvement priorities</div>
+  </div>`;
+
+  html += valueMoment('&#x1F4A5;', '<strong>Small improvements multiply</strong> — CEOs realize the compound effect. This math goes straight to the board deck.');
+
+  // Step 7: Ground Truth
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--performance);"></div>
+    <div class="step-label">Step 7 — Ground Truth</div>
+    ${workshopCard(WORKSHOPS[7],
+      'Pull real conversion rates from HubSpot — no more guessing. Build the first pipeline-based revenue forecast and set quarterly targets per role.',
+      ['Pipeline Forecast', 'Quarterly Targets', 'KPI Thresholds']
+    )}
+    <div class="step-gate">&#x1F512; Forecast sign-off — client approves quarterly targets and KPI thresholds before dashboard buildout</div>
+  </div>`;
+
+  html += valueMoment('&#x1F50D;', '<strong>Truth from data</strong> — seeing actual performance vs. benchmarks is sometimes scary, always clarifying');
+
+  // Step 8: Daily Operating View
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--performance);"></div>
+    <div class="step-label">Step 8 — Activate</div>
+    <div class="step-parallel">
+      ${workshopCard(WORKSHOPS[8],
+        'Every role gets a dashboard mapped to their daily workflow. CEO, Sales, Marketing, CS — each knows exactly what to check and when.',
+        ['Role-Based Dashboards', 'Alert Thresholds']
+      )}
+      ${workshopCard(WORKSHOPS[9],
+        'Clean data is the foundation of trusted intelligence. Governance rules, deduplication, enrichment protocols.',
+        ['Data Quality Scorecard', 'Governance Playbook']
+      )}
+    </div>
+  </div>`;
+
+  html += valueMoment('&#x1F3AF;', '<strong>"I can see everything"</strong> — the operating system is live. Each team member has their daily view. Foundation complete.');
+
+  html += `</div></div>`; // close journey-track and journey-phase
+
+  // ════════════════════════════════════════════
+  // PHASE 2: INTELLIGENCE
+  // ════════════════════════════════════════════
+  html += `<div class="journey-phase">
+    <div class="phase-header intelligence">
+      <span class="phase-badge intelligence">Intelligence</span>
+      <span class="phase-title">Deepen the System</span>
+      <span class="phase-subtitle">Where intelligence compounds</span>
+    </div>
+    <div class="journey-track intelligence">`;
+
+  // Intelligence workshops by focus
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--customer);"></div>
+    <div class="step-label">Selected based on Discovery gaps and client priorities</div>
+
+    <div class="journey-branch-group">
+      <div class="branch-group-label">Revenue Intelligence</div>
+      <div class="branch-group-items">
+        ${branchItem(WORKSHOPS[10], 'Cross-functional revenue operations design')}
+        ${branchItem(WORKSHOPS[12], 'Accountability framework across all revenue roles')}
+        ${branchItem(WORKSHOPS[23], 'Tech stack optimization and integration health')}
+      </div>
+    </div>
+
+    <div class="journey-branch-group">
+      <div class="branch-group-label">Customer Intelligence</div>
+      <div class="branch-group-items">
+        ${branchItem(WORKSHOPS[13], 'Map the full buyer decision process')}
+        ${branchItem(WORKSHOPS[14], 'Position against competitors with evidence')}
+        ${branchItem(WORKSHOPS[15], 'Systematic win/loss analysis for pattern detection')}
+        ${branchItem(WORKSHOPS[17], 'Customer growth and expansion playbook')}
+      </div>
+    </div>
+
+    <div class="journey-branch-group">
+      <div class="branch-group-label">Execution Intelligence</div>
+      <div class="branch-group-items">
+        ${branchItem(WORKSHOPS[16], 'GTM performance program with KPI ownership')}
+        ${branchItem(WORKSHOPS[19], 'Full post-sale system: onboard through expansion')}
+        ${branchItem(WORKSHOPS[22], 'Content-to-pipeline alignment advisory')}
+      </div>
+    </div>
+
+    <div class="journey-branch-group">
+      <div class="branch-group-label">Performance Intelligence</div>
+      <div class="branch-group-items">
+        ${branchItem(WORKSHOPS[11], 'Deep pipeline health and velocity diagnostics')}
+        ${branchItem(WORKSHOPS[18], 'End-to-end revenue performance system')}
+        ${branchItem(WORKSHOPS[20], 'NRR compounding — the retention math engine')}
+        ${branchItem(WORKSHOPS[21], 'Full-funnel scorecard: Awareness → Advocacy + Financials')}
+      </div>
+    </div>
+  </div>`;
+
+  html += valueMoment('&#x1F4C8;', '<strong>Intelligence compounds</strong> — each workshop deepens the system. Pattern recognition improves. Decisions get faster and more accurate.');
+
+  // Intelligence highlight: Growth Scorecard + Retention Formula
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--performance);"></div>
+    <div class="step-label">Key Value Moments in Intelligence</div>
+    <div class="step-parallel">
+      ${workshopCard(WORKSHOPS[20],
+        'NRR compounding is the most powerful growth lever in B2B. At 110% NRR, customer value grows 61% over 5 years — without any new sales effort.',
+        ['NRR Formula', 'LTV:CAC Validation', 'Expansion Triggers']
+      )}
+      ${workshopCard(WORKSHOPS[21],
+        'The strategic scorecard leadership reviews quarterly. All CVJ stages + Evergreen Financial Matrix — the complete measurement system.',
+        ['Growth Scorecard', 'KPI Thresholds', 'Review Cadence']
+      )}
+    </div>
+  </div>`;
+
+  html += valueMoment('&#x1F52E;', '<strong>System gets smarter every quarter</strong> — the Intelligence Compound Effect in action. Each data point makes the next decision more accurate.');
+
+  html += `</div></div>`; // close journey-track and journey-phase
+
+  // ════════════════════════════════════════════
+  // PHASE 3: ALIGNMENT
+  // ════════════════════════════════════════════
+  html += `<div class="journey-phase">
+    <div class="phase-header alignment">
+      <span class="phase-badge alignment">Alignment</span>
+      <span class="phase-title">Compound the Intelligence</span>
+      <span class="phase-subtitle">Ongoing executive retainer</span>
+    </div>
+    <div class="journey-track alignment">`;
+
+  html += `<div class="journey-step">
+    <div class="step-dot" style="border-color: var(--performance);"></div>
+    <div class="step-label">Ongoing — Quarterly Executive Advisory</div>
+    ${workshopCard(WORKSHOPS[24],
+      'Quarterly all-pillar executive session. Cross-functional performance review, constraint diagnostics, OKR setting, and strategic priority alignment. The capstone where accumulated intelligence drives executive decisions.',
+      ['Executive Scorecard Review', 'Constraint Diagnostic', 'Quarterly OKRs', 'Strategic Priorities'],
+    )}
+  </div>`;
+
+  html += valueMoment('&#x267B;', '<strong>Compounding advantage</strong> — competitors using static frameworks can\'t replicate the intelligence your system has built. The gap widens every quarter.');
+
+  html += `</div></div>`; // close journey-track and journey-phase
+
+  container.innerHTML = html;
+}
+
+// ─── RENDER FRAMEWORKS ───
+function renderFrameworks() {
+  const grid = document.getElementById('frameworksGrid');
+  const categories = [
+    { key: 'proprietary', name: 'Artefact Proprietary', desc: 'Core IP developed by Artefact Ventures', color: 'var(--revenue)', dim: 'var(--revenue-dim)' },
+    { key: 'adapted', name: 'Artefact Adapted', desc: 'External frameworks integrated into the Artefact system', color: 'var(--customer)', dim: 'var(--customer-dim)' },
+    { key: 'external', name: 'External Reference', desc: 'Third-party diagnostic and benchmarking tools', color: 'var(--performance)', dim: 'var(--performance-dim)' }
+  ];
+
+  let html = '';
+  categories.forEach(cat => {
+    const catFrameworks = FRAMEWORKS.filter(f => f.category === cat.key);
+    html += `
+      <div class="framework-category">
+        <div class="framework-category-header">
+          <div class="framework-category-badge" style="background: ${cat.dim}; color: ${cat.color}; border: 1px solid ${cat.color};">${cat.name}</div>
+          <div class="framework-category-desc">${cat.desc}</div>
+          <div class="framework-category-count">${catFrameworks.length} frameworks</div>
+        </div>
+        <div class="framework-category-grid">
+          ${catFrameworks.map(f => `
+            <div class="framework-card" style="--fw-accent: ${cat.color}; --fw-dim: ${cat.dim};">
+              <div class="framework-card-title" style="color: ${cat.color};">${f.name}</div>
+              <div class="framework-card-desc">${f.desc}</div>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Source: ${f.source}</div>
+              <div style="font-size:10px;color:var(--text-tertiary);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Used by ${f.usedBy.length} workshops:</div>
+              <div class="framework-used-by">
+                ${f.usedBy.map(id => {
+                  const w = WORKSHOPS.find(ws => ws.id === id);
+                  return `<span class="used-by-tag" onclick="openDetail(${id})">#${String(id).padStart(2,'0')} ${w ? w.name : 'Unknown'}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+
+// ─── DETAIL PANEL ───
+function openDetail(id) {
+  const w = WORKSHOPS.find(ws => ws.id === id);
+  if (!w) return;
+
+  const overlay = document.getElementById('detailOverlay');
+  const panel = document.getElementById('detailPanel');
+  const accentColor = w.isAllPillars ? 'var(--all-pillars)' : PILLARS[w.primary[0]].color;
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <button class="detail-close" onclick="closeDetail()">&times;</button>
+      <div class="detail-number">${w.isProgram ? `Strategic Advisory Program` : `Workshop #${String(w.id).padStart(2,'0')}`} &middot; ${TIERS[w.tier].name} Tier</div>
+      <div class="detail-title" style="color: ${accentColor};">${w.name}</div>
+      <div class="detail-meta">
+        ${w.duration ? `<div class="detail-meta-item"><span class="detail-meta-icon">${w.isProgram ? '&#x1F504;' : '&#x23F1;'}</span> ${w.isProgram ? 'Quarterly Cadence' : w.duration}</div>` : ''}
+        <div class="detail-meta-item"><span class="detail-meta-icon">&#x1F3AF;</span> ${w.isProgram ? 'Ongoing Retainer' : `${TIERS[w.tier].name} Tier`}</div>
+      </div>
+      <div class="detail-pillars">
+        ${w.primary.map(p => `
+          <div class="detail-pillar-badge" style="background:${PILLARS[p].dim};color:${PILLARS[p].color};">
+            <div class="badge-dot" style="background:${PILLARS[p].color};"></div>
+            ${PILLARS[p].name}
+            <span class="badge-role">Primary</span>
+          </div>
+        `).join('')}
+        ${w.secondary.map(p => `
+          <div class="detail-pillar-badge" style="background:${PILLARS[p].dim};color:${PILLARS[p].color};opacity:0.6;">
+            <div class="badge-dot" style="background:${PILLARS[p].color};"></div>
+            ${PILLARS[p].name}
+            <span class="badge-role">Secondary</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-title">Purpose</div>
+        <div class="detail-purpose">${w.purpose}</div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">${w.isProgram ? 'Quarterly Review Agenda' : 'Key Activities'}</div>
+        <ul class="detail-activities">
+          ${w.activities.map(a => `
+            <li>
+              <div class="activity-bullet" style="background: ${accentColor};"></div>
+              <span>${a}</span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">${w.isProgram ? 'Quarterly Deliverables' : 'Outputs &amp; Deliverables'}</div>
+        <div class="detail-outputs">
+          ${w.outputs.map(o => `
+            <div class="output-item">
+              <span class="output-icon">&#x1F4C4;</span>
+              ${o}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      ${w.frameworks.length > 0 ? `
+        <div class="detail-section">
+          <div class="detail-section-title">Frameworks Used</div>
+          <div class="detail-frameworks">
+            ${w.frameworks.map(f => `<span class="framework-tag">${f}</span>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${w.gate ? `
+        <div class="detail-section">
+          <div class="detail-section-title">Validation Gate</div>
+          <div class="detail-gate">
+            <span class="gate-icon">&#x1F512;</span>
+            <div class="gate-text"><strong>${w.gate}</strong></div>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  overlay.classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+// ─── EVENT LISTENERS ───
+
+// Filter chips
+document.querySelectorAll('.legend-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.legend-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    renderMatrix();
+  });
+});
+
+// View toggles
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeView = btn.dataset.view;
+
+    document.getElementById('matrixView').style.display = activeView === 'matrix' ? '' : 'none';
+    document.getElementById('sequenceView').className = activeView === 'sequence' ? 'sequence-container active' : 'sequence-container';
+    document.getElementById('frameworksView').className = activeView === 'frameworks' ? 'frameworks-container active' : 'frameworks-container';
+
+    // Pillar filter only applies to matrix view
+    document.querySelector('.pillar-legend').style.display = activeView === 'matrix' ? '' : 'none';
+  });
+});
+
+// Close on overlay click
+document.getElementById('detailOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeDetail();
+});
+
+// Close on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDetail();
+});
+
+// ─── INIT ───
+renderMatrix();
+renderSequence();
+renderFrameworks();
+</script>
+</body>
+</html>
