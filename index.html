@@ -1211,7 +1211,7 @@
   </div>
   <div class="header-stats">
     <div class="stat-item">
-      <div class="stat-value">22+3</div>
+      <div class="stat-value">23+3</div>
       <div class="stat-label">Workshops + Programs</div>
     </div>
     <div class="stat-item">
@@ -1223,7 +1223,7 @@
       <div class="stat-label">Tiers</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">12</div>
+      <div class="stat-value">13</div>
       <div class="stat-label">Frameworks</div>
     </div>
   </div>
@@ -1751,6 +1751,27 @@ const WORKSHOPS = [
     frameworks: ['Artefact Formula (4 Pillars)', 'Scorecard Architecture', 'Scaling Constraints (Hormozi)', 'Revenue Formula Engine', 'Intelligence Compound Effect'],
     gate: 'Requires active Foundation + Intelligence engagement history',
     cellPlacement: 'all'
+  },
+
+  // INTELLIGENCE — SIGNAL INTELLIGENCE
+  {
+    id: 26, name: 'Signal Intelligence Workshop', tier: 'intelligence',
+    primary: ['customer'], secondary: ['performance'],
+    duration: '2 hours',
+    purpose: 'Design the signal architecture that connects 1st-party conversation intelligence (SPICED) with 3rd-party enrichment data. Uses the 8-layer signal model (L1 Fit → L2a Behavior → L2b Brand → L3 Growth → L4 Intent → L5 Conversation → L6 Outcome → L7 Customer) to map current coverage, identify gaps, define enrichment sources per layer, and build the feedback loop where L6/L7 outcomes recalibrate L1-L5 priorities.',
+    activities: [
+      'Signal Audit — map current data points across all 8 layers. Most companies cover L1 (firmographic) and maybe L5 (if SPICED is adopted). Layers L2b, L3, L4 are usually blank — these are the blind spots where deals die without warning.',
+      'SparkToro Signal Extraction — take the behavioral and brand data from the ICP Workshop and reframe it as L2a/L2b signals to monitor over time. Define which indicators become trackable signals: platform activity, content consumption patterns, brand mentions, AEO visibility.',
+      'Enrichment Strategy per Layer — define sources (HubSpot native, Clay, SparkToro, Apollo, manual) and timing (Day 0, after enrichment, after discovery, after close). Map cost and refresh cadence per source.',
+      'SPICED → Signal Feedback Loop Design — how L5 conversation data validates or invalidates signal hypotheses from L1-L4. Every SPICED extraction is a signal calibration event. Define the process for updating signal weights based on discovery insights.',
+      'Signal-Outcome Correlation Framework — define how to track which signals predict wins, larger deals, and shorter cycles. L6 Outcome data feeds back to recalibrate L1-L5 signal priorities. Build the measurement model.',
+      'L7 Post-Sale Signal Architecture — customer health signals, expansion indicators, churn risk patterns. Connect to Fulfillment Engine stage exits for expansion trigger detection.',
+      'Signal Experimentation Backlog — prioritize 5-10 signal hypotheses to test using the CRO commit system, with expected impact on volume, conversion, and sales cycle. Each hypothesis becomes a trackable experiment.'
+    ],
+    outputs: ['Signal Architecture Map (8 layers with coverage %)', 'Signal Definitions configured in CRO app', 'Enrichment Strategy per layer (sources, timing, cost)', 'SPICED-Signal Correlation Framework', 'SparkToro Signal Bridge (behavioral indicators → trackable signals)', 'Signal Experimentation Backlog (prioritized hypotheses)', 'L7 Customer Health Signal Model'],
+    frameworks: ['8-Layer Signal Model', 'SPICED Framework', '14.5-Point ICP Scoring', 'Intelligence Compound Effect'],
+    gate: 'Signal Architecture sign-off required before enrichment implementation',
+    cellPlacement: 'customer'
   }
 ];
 
@@ -1768,21 +1789,21 @@ const FRAMEWORKS = [
     category: 'proprietary',
     desc: 'Situation, Pain, Impact, Critical Event, Decision — the discovery methodology installed across sales and CS teams for consistent qualification and insight capture.',
     source: 'Artefact Ventures',
-    usedBy: [1, 4, 5, 12, 14, 22]
+    usedBy: [1, 4, 5, 12, 14, 22, 26]
   },
   {
     name: 'Intelligence Compound Effect',
     category: 'proprietary',
     desc: 'The thesis: every data point captured today makes tomorrow\'s decisions more accurate, faster, and more profitable. Intelligence appreciates while frameworks decay (73% methodology decay within 18 months).',
     source: 'Artefact Ventures',
-    usedBy: [10, 20]
+    usedBy: [10, 20, 26]
   },
   {
     name: '14.5-Point ICP Scoring',
     category: 'proprietary',
     desc: 'Structured scoring model: Firmographic (5 pts), Behavioral (5 pts), Strategic (4.5 pts). 4 tiers: Ideal (12-14.5), Strong (9-11.9), Moderate (6-8.9), Poor (0-5.9). Includes Anti-ICP patterns.',
     source: 'Artefact Ventures',
-    usedBy: [4, 14]
+    usedBy: [4, 14, 26]
   },
   {
     name: 'Maturity Assessment Model',
@@ -1797,6 +1818,13 @@ const FRAMEWORKS = [
     desc: '5 stages (Onboard, Deliver, Review, Renew, Expand) with First Impact definition, SPICED Refresh protocol, Sales-to-Delivery handoff, and expansion triggers.',
     source: 'Artefact Ventures',
     usedBy: [16, 22, 24, 25]
+  },
+  {
+    name: '8-Layer Signal Model',
+    category: 'proprietary',
+    desc: 'Proprietary signal taxonomy: L1 Fit (firmographic), L2a Behavior (direct engagement), L2b Brand (brand health/AEO), L3 Growth (expansion signals), L4 Intent (timing/3rd party), L5 Conversation (SPICED), L6 Outcome (deal results), L7 Customer (post-sale health). L6/L7 feed back to recalibrate L1-L5 priorities — creating a self-improving intelligence loop.',
+    source: 'Artefact Ventures',
+    usedBy: [26]
   },
   // ─── ARTEFACT ADAPTED ───
   {
@@ -2125,6 +2153,7 @@ function renderSequence() {
         ${branchItem(WORKSHOPS[14], 'Position against competitors with evidence')}
         ${branchItem(WORKSHOPS[15], 'Systematic win/loss analysis for pattern detection')}
         ${branchItem(WORKSHOPS[17], 'Customer growth and expansion playbook')}
+        ${branchItem(WORKSHOPS[25], '8-layer signal architecture connecting SPICED to 3rd-party data')}
       </div>
     </div>
 
